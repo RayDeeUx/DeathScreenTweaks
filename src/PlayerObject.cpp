@@ -56,7 +56,7 @@ class $modify(MyPlayerObject, PlayerObject) {
 		}
 
 		if (const std::filesystem::path& newBestSFXFile = Mod::get()->getConfigDir() / fmt::format("newBest.{}", getString("extension")); shouldPlayNewBestSFX && std::filesystem::exists(newBestSFXFile) && !pl->m_isTestMode && !pl->m_isPracticeMode) {
-			log::info("newBestSFXFile: {}", newBestSFXFile.string());
+			log::info("newBestSFXFile: {}", geode::utils::string::pathToString(newBestSFXFile));
 			log::info("getString(\"extension\"): {}", getString("extension"));
 			manager->system->createSound(geode::utils::string::pathToString(newBestSFXFile).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 			manager->system->playSound(manager->sound, nullptr, false, &manager->channel);
@@ -79,7 +79,7 @@ class $modify(MyPlayerObject, PlayerObject) {
 				if (CCNode* sisyphusByID = playLayerParent->getChildByID("sisyphus"_spr)) sisyphusByID->removeMeAndCleanup();
 				else if (CCNode* sisyphusByTag = playLayerParent->getChildByTag(8042025)) sisyphusByTag->removeMeAndCleanup();
 
-				CCSprite* newSisyphus = CCSprite::create(sisyphusImageFile.string().c_str());
+				CCSprite* newSisyphus = CCSprite::create(geode::utils::string::pathToString(sisyphusImageFile).c_str());
 
 				const CCSize originalSize = playLayerParent->getContentSize();
 				const CCSize replacementSize = newSisyphus->getContentSize();
