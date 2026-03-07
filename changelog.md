@@ -1,4 +1,7 @@
 # DeathScreenTweaks Changelog
+## v1.8.5
+- New setting:  `Sisyphus: Practice Mode`  .
+  - Yep, that's the whole update.
 ## v1.8.3 and v1.8.4
 - Port to GD 2.2081.
 ## v1.8.2

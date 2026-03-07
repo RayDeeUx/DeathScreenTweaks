@@ -6,7 +6,7 @@
 		"ios": "2.2081",
 		"android": "2.2081"
 	},
-	"version": "v1.8.4",
+	"version": "v1.8.5",
 	"id": "raydeeux.deathscreentweaks",
 	"name": "DeathScreenTweaks",
 	"developers": [
@@ -325,6 +325,13 @@
 			"type": "bool",
 			"default": false,
 			"enable-if": "enabled"
+		},
+		"sisyphusPractice": {
+			"name": "Sisyphus: Practice Mode",
+			"description": "Choose if you want Sisyphus enabled in Practice Mode.",
+			"type": "bool",
+			"default": false,
+			"enable-if": "enabled && sisyphus"
 		},
 		"sisyphusThreshold": {
 			"name": "Sisyphus: Percentage Threshold",

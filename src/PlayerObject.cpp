@@ -51,6 +51,12 @@ class $modify(MyPlayerObject, PlayerObject) {
 		if (!fmod) return;
 
 		const bool shouldActivateSisyphusMode = getBool("sisyphus") && std::abs(manager->lastDeathPercent - plCurrentPercent) <= static_cast<float>(std::clamp(getFloat("sisyphusThreshold"), .01, 10.));
+		/* sisyphusPractice */
+		if (shouldActivateSisyphusMode && pl->m_isPracticeMode && !getBool("sisyphusPractice")) {
+			manager->lastDeathPercent = -10.f;
+			return;
+		}
+
 		if (!pl->m_isTestMode) {
 			manager->lastDeathPercent = plCurrentPercent;
 		}
