@@ -129,6 +129,12 @@
 			"default": false,
 			"enable-if": "enabled && changeDeathText && !customTextsOnly"
 		},
+		"noHyphens": {
+			"name": "No Hyphens in custom.txt \"New Best\" Messages",
+			"type": "bool",
+			"default": false,
+			"enable-if": "enabled && changeDeathText && custom"
+		},
 		"lineWrapping": {
 			"name": "Linewrapping",
 			"description": "Allows linewrapping for all \"New Best\" death messages.\n\nUseful for anyone who wants incredibly long (but still legible) death messages.\n\nDisabling this option will ignore whatever value you have set for the \"'New Best' Text Max Scale\" setting below.",
