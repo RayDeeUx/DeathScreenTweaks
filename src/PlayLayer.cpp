@@ -16,6 +16,13 @@
 	if (isPlayingBoolean) manager->channel->stop();
 
 class $modify(MyPlayLayer, PlayLayer) {
+	struct Fields {
+		~Fields() {
+			if (!manager->coins.empty()) manager->coins.clear();
+			manager->lastDeathPercent = -10.f;
+			manager->currentDeathPercentForQueueInMainLoader = -1.f;
+		}
+	};
 	static std::string grabRandomQuote(std::vector<std::string> vector = manager->quotes) {
 		if (vector.empty()) return "";
 		static std::mt19937_64 engine(std::random_device{}());
@@ -80,7 +87,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 		PlayLayer::onQuit();
 		manager->lastDeathPercent = -10.f;
 		manager->currentDeathPercentForQueueInMainLoader = -1.f;
-		manager->coins.clear();
+		if (!manager->coins.empty()) manager->coins.clear();
 		if (!manager->channel) return;
 		STOP_MANAGER_CHANNEL
 	}
@@ -112,8 +119,8 @@ class $modify(MyPlayLayer, PlayLayer) {
 	void addObject(GameObject* object) {
 		PlayLayer::addObject(object);
 		if (!m_level || m_level->isPlatformer() || m_isPlatformer) return;
-		if (object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) return;
-		manager->coins.insert({object, false});
+		if (!object || object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) return;
+		if (object) manager->coins.insert({object, false});
 	}
 	void applyNodeTraitsCustomization(CCNode *newBestNodeProbably, bool hasDiamondsOrOrbs) {
 		if (getModBool("xPosPercentEnable")) {

@@ -81,6 +81,10 @@ migration failed, womp womp)";
 		managerReset();
 	});
 
+	listenForSettingChanges<bool>("noHyphens", [](bool) {
+		managerReset();
+	});
+
 	listenForSettingChanges<bool>("logging", [](bool newLogging) {
 		Mod::get()->setLoggingEnabled(newLogging);
 	});
