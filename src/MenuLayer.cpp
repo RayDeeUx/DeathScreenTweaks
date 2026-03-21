@@ -6,6 +6,8 @@
 
 using namespace geode::prelude;
 
+bool ranOnce = false;
+
 class $modify(MyMenuLayer, MenuLayer) {
 	void forceEnableJustDont() {
 		auto gm = GameManager::sharedState();
@@ -17,6 +19,7 @@ class $modify(MyMenuLayer, MenuLayer) {
 	}
 	bool init() {
 		if (!MenuLayer::init()) return false;
+		if (ranOnce) return true;
 		if (!manager->completedJDDNCheck && getBool("enabled") && getBool("checkJustDont")) {
 			MyMenuLayer::forceEnableJustDont();
 		}
@@ -24,6 +27,7 @@ class $modify(MyMenuLayer, MenuLayer) {
 		manager->hasNextKeyWhenLoaded = Loader::get()->isModLoaded("alphalaneous.next_key_when");
 		manager->hasPRNTSCRN = Loader::get()->isModLoaded("ninxout.prntscrn");
 		manager->deathAnimationsFromZilko = Loader::get()->isModLoaded("zilko.death_animations");
+		ranOnce = true;
 		return true;
 	}
 };
