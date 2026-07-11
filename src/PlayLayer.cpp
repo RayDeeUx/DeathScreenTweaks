@@ -1,4 +1,5 @@
 #include <ninxout.prntscrn/include/api.hpp>
+#include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
 #include <random>
@@ -17,8 +18,8 @@
 
 class $modify(MyPlayLayer, PlayLayer) {
 	struct Fields {
+		std::map<GameObject*, bool, XPositionComparator> coins;
 		~Fields() {
-			if (!manager->coins.empty()) manager->coins.clear();
 			manager->lastDeathPercent = -10.f;
 			manager->currentDeathPercentForQueueInMainLoader = -1.f;
 		}
@@ -76,7 +77,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 	void resetLevel() {
 		PlayLayer::resetLevel();
 		manager->addedNextKeyWhenLabel = false;
-		for (auto &[coin, collected] : manager->coins) {
+		for (auto &[coin, collected] : m_fields->coins) {
 			collected = false;
 		}
 		if (!manager->channel) return;
@@ -87,7 +88,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 		PlayLayer::onQuit();
 		manager->lastDeathPercent = -10.f;
 		manager->currentDeathPercentForQueueInMainLoader = -1.f;
-		if (!manager->coins.empty()) manager->coins.clear();
+		if (!m_fields->coins.empty()) m_fields->coins.clear();
 		if (!manager->channel) return;
 		STOP_MANAGER_CHANNEL
 	}
@@ -100,7 +101,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 	void togglePracticeMode(bool practiceMode) {
 		PlayLayer::togglePracticeMode(practiceMode);
 		manager->lastDeathPercent = -10.f;
-		for (auto &[coin, collected] : manager->coins) {
+		for (auto& [coin, collected] : m_fields->coins) {
 			collected = false;
 		}
 		if (!manager->channel) return;
@@ -109,7 +110,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 	void resetLevelFromStart() {
 		PlayLayer::resetLevelFromStart();
 		manager->lastDeathPercent = -10.f;
-		for (auto &[coin, collected] : manager->coins) {
+		for (auto &[coin, collected] : m_fields->coins) {
 			collected = false;
 		}
 		if (!manager->channel) return;
@@ -120,7 +121,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 		PlayLayer::addObject(object);
 		if (!m_level || m_level->isPlatformer() || m_isPlatformer) return;
 		if (!object || object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) return;
-		if (object) manager->coins.insert({object, false});
+		if (object) m_fields->coins.insert({object, false});
 	}
 	void applyNodeTraitsCustomization(CCNode *newBestNodeProbably, bool hasDiamondsOrOrbs) {
 		if (getModBool("xPosPercentEnable")) {
@@ -239,7 +240,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 			manager->addedNextKeyWhenLabel = true;
 		}
 
-		if (getModBool("showCollectedCoins") && !manager->coins.empty()) {
+		if (getModBool("showCollectedCoins") && !m_fields->coins.empty()) {
 			const bool hasOrbsLabelForReal = (hasOrbsLabel || isFromZilkoMod) && manager->addedNextKeyWhenLabel;
 			const bool hasKeyLabelForReal = hasKeyLabel && manager->addedNextKeyWhenLabel;
 			const bool useASCIIArtForCoins = getModBool("useASCIIArtForCoins");
@@ -261,10 +262,10 @@ class $modify(MyPlayLayer, PlayLayer) {
 
 			std::string formattedCoinString = "Coins: ";
 			int index = 0;
-			for (auto &[coin, collected] : manager->coins) {
+			for (auto &[coin, collected] : m_fields->coins) {
 				index++;
 				formattedCoinString += collected ? collectedEmoji : uncollectedEmoji;
-				if (index != manager->coins.size()) formattedCoinString += " ";
+				if (index != m_fields->coins.size()) formattedCoinString += " ";
 			}
 
 			Label* coinsCollectedLabel = Label::create("", "bigFont.fnt");
@@ -398,4 +399,17 @@ class $modify(MyPlayLayer, PlayLayer) {
 
 		prntscrn->setSettingValue<bool>("hide-player", originalHidePlayerValue);
 	}
+};
+
+class $modify(MyEffectGameObject, EffectGameObject) {
+    void triggerObject(GJBaseGameLayer* gjbgl, int p1, gd::vector<int> const* p2) {
+        EffectGameObject::triggerObject(gjbgl, p1, p2);
+        if (this->m_objectType != GameObjectType::UserCoin && this->m_objectType != GameObjectType::SecretCoin) return;
+        if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;
+        std::map<GameObject*, bool, XPositionComparator>& coinsMap = geode::cast::modify_cast<MyPlayLayer*>(static_cast<PlayLayer*>(gjbgl))->m_fields->coins;
+        if (coinsMap.contains(this)) {
+            coinsMap.at(this) = true;
+            // log::info("collected coin number {}", static_cast<int>(std::distance(coinsMap.begin(), coinsMap.find(this))) + 1);
+        }
+    }
 };

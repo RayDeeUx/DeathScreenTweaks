@@ -1,3 +1,4 @@
+/*
 #include <Geode/modify/EffectGameObject.hpp>
 #include "Manager.hpp"
 
@@ -14,3 +15,4 @@ class $modify(MyEffectGameObject, EffectGameObject) {
         }
     }
 };
+*/
