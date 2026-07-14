@@ -21,8 +21,8 @@ inline void addQuotes(const std::string& settingName) {
 			if (!Mod::get()->getSettingValue<bool>("noHyphens") && !Mod::get()->getSavedValue<bool>("noHyphens")) {
 				str = fmt::format("- {} -", str);
 			}
-			manager->quotes.push_back(str);
-			manager->customQuotes.push_back(str);
+			manager->quotes.push_back(geode::utils::string::trim(str));
+			manager->customQuotes.push_back(geode::utils::string::trim(str));
 		} // technically i can write two one-time use boolean variables to allow people to toggle these things on and off as they please without the quotes adding themselves multiple times into the vector, but i'd rather add the "restart required" barrier just to be extra safe
 	} else if (getModBool(settingName)) {
 		log::info("adding quotes from {}", settingName);
@@ -32,7 +32,7 @@ inline void addQuotes(const std::string& settingName) {
 		std::string lineOfText;
 		while (std::getline(fileStream, lineOfText)) {
 			std::string textToAdd = settingName != "default" ? fmt::format("\"{}", lineOfText) : lineOfText;
-			manager->quotes.push_back(textToAdd);
+			manager->quotes.push_back(geode::utils::string::trim(textToAdd));
 		}
 	}
 }

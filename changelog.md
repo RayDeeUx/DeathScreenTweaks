@@ -1,4 +1,6 @@
 # DeathScreenTweaks Changelog
+## v1.8.9
+- Aggressive trimming to minimize arbitrary CRLF snafus.
 ## v1.8.8
 - Ugh fine, I'll use Fields.
 ## v1.8.6 and v1.8.7

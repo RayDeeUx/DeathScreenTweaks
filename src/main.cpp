@@ -22,7 +22,7 @@ $on_mod(Loaded) {
 		std::ifstream dNBFile(oldDNBMessages);
 		std::string dNBStr;
 		while (std::getline(dNBFile, dNBStr)) {
-			manager->dNBMigration.push_back(dNBStr);
+			manager->dNBMigration.push_back(geode::utils::string::trim(dNBStr));
 			log::info("{}", dNBStr);
 		}
 		log::info("Finished storing oldDNBMessages.");
