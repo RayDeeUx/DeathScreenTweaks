@@ -298,7 +298,7 @@
 		},
 		"currencyLayerNextKeyWhenCompat": {
 			"name": "\"Next Key When?\" Hidden Reward Animations Compat",
-			"description": "Shows your progress to the next key when <cl>Next Keys When? by Alphalaneous</c> is loaded and \"Hide Reward Animations\" is enabled.",
+			"description": "Shows your progress to the next key when <cl>Next Key When?</c> is loaded and \"Hide Reward Animations\" is enabled.",
 			"type": "bool",
 			"default": true,
 			"enable-if": "enabled && currencyLayer"
