@@ -1,4 +1,6 @@
 # DeathScreenTweaks Changelog
+## v1.8.10
+- Try to reduce framedrops from calculating progress until the next demon key.
 ## v1.8.9
 - Aggressive trimming to minimize arbitrary CRLF snafus.
 ## v1.8.8
