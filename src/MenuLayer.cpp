@@ -24,7 +24,8 @@ class $modify(MyMenuLayer, MenuLayer) {
 			MyMenuLayer::forceEnableJustDont();
 		}
 		manager->completedJDDNCheck = true;
-		manager->hasNextKeyWhenLoaded = Loader::get()->isModLoaded("alphalaneous.next_key_when");
+		manager->hasNextKeyWhenLoaded = Loader::get()->isModLoaded("erymanthus.next_key_when");
+		if (!manager->hasNextKeyWhenLoaded) manager->hasNextKeyWhenLoaded = Loader::get()->isModLoaded("alphalaneous.next_key_when");
 		manager->hasPRNTSCRN = Loader::get()->isModLoaded("ninxout.prntscrn");
 		manager->deathAnimationsFromZilko = Loader::get()->isModLoaded("zilko.death_animations");
 		ranOnce = true;

@@ -196,6 +196,8 @@ class $modify(MyPlayLayer, PlayLayer) {
 				if (typeinfo_cast<CCInteger*>(crl->getUserObject("erymanthus.next_key_when/orbs-to-next-key"))) {
 					foundCurrencyRewardLayerWithNextKeyWhenUserObject = true;
 					nextKeyWhenAmount = static_cast<CCInteger*>(crl->getUserObject("erymanthus.next_key_when/orbs-to-next-key"))->getValue();
+					log::info("foundCurrencyRewardLayerWithNextKeyWhenUserObject: {}", foundCurrencyRewardLayerWithNextKeyWhenUserObject);
+					log::info("nextKeyWhenAmount: {}", nextKeyWhenAmount);
 				}
 				// hide CurrencyRewardLayer
 				if (getModBool("currencyLayer")) {
@@ -204,6 +206,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 					if (crl->m_keysLabel) hasKeyLabel = true;
 					if (crl->m_diamonds > 0 || crl->m_orbs > 0) hasDiamondsOrOrbs = m_level->m_stars.value() > 0;
 				}
+				log::info("crl->m_orbsLabel: {}", crl->m_orbsLabel);
 				continue;
 			}
 			if (!theLastCCNode || theLastCCNode == this->m_uiLayer) continue; // skip UILayer
