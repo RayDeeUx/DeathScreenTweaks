@@ -180,6 +180,9 @@ class $modify(MyPlayLayer, PlayLayer) {
 		bool isFromZilkoMod = false;
 		const bool isNewBest = MyPlayLayer::didPlayerDieAtNewBest();
 
+		bool foundCurrencyRewardLayerWithNextKeyWhenUserObject = false;
+		int nextKeyWhenAmount = 0;
+
 		if (CCNode* deathAnim = this->getChildByID("zilko.death_animations/death-animation"); deathAnim && deathAnim->getTag() == 23) {
 			if (CCNode* crl = deathAnim->getChildByID("reward-layer"); crl && getModBool("currencyLayer")) crl->setVisible(false);
 			newBestNodeProbably = deathAnim->getChildByID("container");
@@ -190,6 +193,10 @@ class $modify(MyPlayLayer, PlayLayer) {
 			// ORIG [bad]: int i = getChildrenCount(); i-- > 0;
 			auto theLastCCNode = typeinfo_cast<CCNode*>(this->getChildren()->objectAtIndex(i));
 			if (const auto crl = typeinfo_cast<CurrencyRewardLayer*>(theLastCCNode)) {
+				if (typeinfo_cast<CCInteger*>(crl->getUserObject("erymanthus.next_key_when/orbs-to-next-key"))) {
+					foundCurrencyRewardLayerWithNextKeyWhenUserObject = true;
+					nextKeyWhenAmount = static_cast<CCInteger*>(crl->getUserObject("erymanthus.next_key_when/orbs-to-next-key"))->getValue();
+				}
 				// hide CurrencyRewardLayer
 				if (getModBool("currencyLayer")) {
 					theLastCCNode->setVisible(false);
@@ -217,7 +224,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 
 		if (manager->hasNextKeyWhenLoaded && getModBool("currencyLayer") && getModBool("currencyLayerNextKeyWhenCompat") && !manager->addedNextKeyWhenLabel && m_level->m_stars.value() > 1) {
 			if (hasOrbsLabel || isFromZilkoMod) {
-				CCLabelBMFont* nextKeyWhen = CCLabelBMFont::create(fmt::format("Key: {}/500", GameStatsManager::sharedState()->getTotalCollectedCurrency() % 500).c_str(), "bigFont.fnt");
+				CCLabelBMFont* nextKeyWhen = CCLabelBMFont::create(fmt::format("Key: {}/500", foundCurrencyRewardLayerWithNextKeyWhenUserObject ? nextKeyWhenAmount : GameStatsManager::sharedState()->getTotalCollectedCurrency() % 500).c_str(), "bigFont.fnt");
 				nextKeyWhen->setID("next-key-when-orbs-compat-label"_spr);
 				nextKeyWhen->setTag(8042025);
 				nextKeyWhen->setScale(.5f);
