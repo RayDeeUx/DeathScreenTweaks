@@ -14,7 +14,7 @@
 		"sofabeddd"
 	],
 	"description": "Spices things up a bit when receiving a \"New Best\" screen. (Formerly DisturbingNewBests.)",
-	"repository": "https://github.com/RayDeeUx/DeathScreenTweaks",
+	"repository": "https://codeberg.org/RayDeeUx/DeathScreenTweaks",
 	"settings": {
 		"filler-header": {
 			"name": "DeathScreenTweaks Master Switch + Shortcuts",
