@@ -1,4 +1,4 @@
-#include <ninxout.prntscrn/include/api.hpp>
+#include <ninxout.prntscrn/api.hpp>
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
@@ -278,7 +278,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 				if (index != m_fields->coins.size()) formattedCoinString += " ";
 			}
 
-			Label* coinsCollectedLabel = Label::create("", "bigFont.fnt");
+			AdvancedLabel* coinsCollectedLabel = AdvancedLabel::create("", "bigFont.fnt");
 			coinsCollectedLabel->enableEmojis("GJ_GameSheet02.png", &g_emojis);
 			coinsCollectedLabel->setString(formattedCoinString);
 			coinsCollectedLabel->setColor(coinColor);
@@ -412,7 +412,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 };
 
 class $modify(MyEffectGameObject, EffectGameObject) {
-    void triggerObject(GJBaseGameLayer* gjbgl, int p1, gd::vector<int> const* p2) {
+    void triggerObject(GJBaseGameLayer* gjbgl, int p1, std::vector<int> const* p2) {
         EffectGameObject::triggerObject(gjbgl, p1, p2);
         if (this->m_objectType != GameObjectType::UserCoin && this->m_objectType != GameObjectType::SecretCoin) return;
         if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;

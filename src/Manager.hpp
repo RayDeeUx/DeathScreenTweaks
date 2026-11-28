@@ -1,6 +1,7 @@
 #pragma once
 
 #include <AdvancedLabel.hpp>
+#include <asp/fs/std.hpp>
 #include <regex>
 
 // Manager.hpp structure by acaruso
@@ -14,7 +15,7 @@ struct XPositionComparator {
 	}
 };
 
-static const Label::EmojiMap g_emojis = {
+static const AdvancedLabel::EmojiMap g_emojis = {
 	{U"🥇", "secretCoin_01_001.png"},
 	{U"💔", "secretCoin_b_01_001.png"},
 	{U"🪙", "secretCoin_2_01_001.png"},

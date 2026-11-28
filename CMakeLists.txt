@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if ("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS" OR IOS)
 	set(CMAKE_OSX_ARCHITECTURES "arm64")
@@ -31,7 +31,7 @@ endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
-CPMAddPackage("gh:Prevter/AdvancedLabel#d78d7f8")
+CPMAddPackage("gh:Prevter/AdvancedLabel#e9e1649")
 target_link_libraries(${PROJECT_NAME} advanced_label)
 
 setup_geode_mod(${PROJECT_NAME})

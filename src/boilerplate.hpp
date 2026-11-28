@@ -4,13 +4,12 @@
 
 #define getModBool Mod::get()->getSettingValue<bool>
 #define managerMacro Manager::getSharedInstance()
-#define configDir Mod::get()->getConfigDir()
 
 inline void addQuotes(const std::string& settingName) {
 	Manager* manager = managerMacro;
 	if (settingName == "custom" && getModBool(settingName)) {
 		log::info("adding custom.txt quotes");
-		auto pathCustomConfigDir = (configDir / "custom.txt");
+		const std::filesystem::path& pathCustomConfigDir = (Mod::get()->getConfigDir() / "custom.txt").toStdPath().unwrapOr(std::filesystem::path{});
 		std::ifstream fileConfigDir(pathCustomConfigDir);
 		std::string str;
 		while (std::getline(fileConfigDir, str)) {
@@ -27,7 +26,7 @@ inline void addQuotes(const std::string& settingName) {
 	} else if (getModBool(settingName)) {
 		log::info("adding quotes from {}", settingName);
 		auto settingAsFileName = fmt::format("{}.txt", settingName);
-		auto filePath = geode::utils::string::pathToString(Mod::get()->getResourcesDir() / settingAsFileName);
+		auto filePath = (Mod::get()->getResourcesDir() / settingAsFileName).string();
 		std::ifstream fileStream(filePath);
 		std::string lineOfText;
 		while (std::getline(fileStream, lineOfText)) {

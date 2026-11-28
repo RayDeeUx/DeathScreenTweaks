@@ -1,4 +1,3 @@
-#include <filesystem>
 #include <fstream>
 #include "Settings.hpp"
 #include "Manager.hpp"
@@ -15,11 +14,12 @@ $on_mod(Loaded) {
 
 	addResourceQuotes();
 
-	auto oldDNBMessages = (dirs::getModConfigDir() / "raydeeux.disturbingnewbests" / "custom.txt");
-	if (std::filesystem::exists(oldDNBMessages) && !Mod::get()->getSavedValue<bool>("migrationFromDNBSuccess")) {
-		log::info("std::filesystem::exists(oldDNBMessages): {}", std::filesystem::exists(oldDNBMessages));
+	const asp::fs::Path& oldDNBMessages = (dirs::getModConfigDir() / "raydeeux.disturbingnewbests" / "custom.txt");
+	if (oldDNBMessages.exists() && !Mod::get()->getSavedValue<bool>("migrationFromDNBSuccess")) {
+		log::info("std::filesystem::exists(oldDNBMessages): {}", oldDNBMessages.exists());
 		log::info("Storing oldDNBMessages now.");
-		std::ifstream dNBFile(oldDNBMessages);
+		const std::filesystem::path& oldDNBMessagesPath = oldDNBMessages.toStdPath().unwrapOr(std::filesystem::path{});
+		std::ifstream dNBFile(oldDNBMessagesPath);
 		std::string dNBStr;
 		while (std::getline(dNBFile, dNBStr)) {
 			manager->dNBMigration.push_back(geode::utils::string::trim(dNBStr));
@@ -31,7 +31,7 @@ $on_mod(Loaded) {
 	// code adapted with permission from dialouge handler original author thesillydoggo: https://discord.com/channels/911701438269386882/911702535373475870/1212633554345918514 --erymanthus | raydeeux
 
 	auto pathCustom = (Mod::get()->getConfigDir() / "custom.txt");
-	if (!std::filesystem::exists(pathCustom)) {
+	if (!pathCustom.exists()) {
 		if (manager->dNBMigration.empty()) {
 			log::info("dNBMigration was empty. Confirm \"std::filesystem::exists(oldDNBMessages)\" didn't appear earlier in the logs.");
 			std::string content = R"(lorem ipsum
@@ -40,7 +40,7 @@ sample text
 each line is a new "new best" message
 [make sure to edit this file!])";
 			(void) utils::file::writeString(pathCustom, content);
-		} else if (std::filesystem::exists(oldDNBMessages)) {
+		} else if (oldDNBMessages.exists()) {
 			if (!manager->dNBMigration.empty()) {
 				log::info("Migrating custom messages from DisturbingNewBests. Buckle up!");
 				/*
@@ -49,7 +49,9 @@ each line is a new "new best" message
 					utils::file::writeString(pathCustom,  fmt::format("{}\n", dNBCustomMessage));
 				}
 				*/
-				std::filesystem::copy(oldDNBMessages, pathCustom);
+				const std::filesystem::path& oldDNBMessagesPath = oldDNBMessages.toStdPath().unwrapOr(std::filesystem::path{});
+				const std::filesystem::path& pathCustomPath = pathCustom.toStdPath().unwrapOr(std::filesystem::path{});
+				std::filesystem::copy(oldDNBMessagesPath, pathCustomPath);
 				log::info("Finished migrating messages from DisturbingNewBests. Confirm nothing went terribly wrong.");
 				Mod::get()->setSavedValue("migrationFromDNBSuccess", true);
 			} else {

@@ -1,12 +1,11 @@
 #include <Geode/modify/PlayerObject.hpp>
-#include <filesystem>
 #include "Manager.hpp"
 
 #define getBool Mod::get()->getSettingValue<bool>
 #define getString Mod::get()->getSettingValue<std::string>
 #define getInt Mod::get()->getSettingValue<int64_t>
 #define getFloat Mod::get()->getSettingValue<double>
-#define getFile Mod::get()->getSettingValue<std::filesystem::path>
+#define getFile Mod::get()->getSettingValue<asp::fs::Path>
 
 using namespace geode::prelude;
 
@@ -16,7 +15,7 @@ class $modify(MyPlayerObject, PlayerObject) {
 	}
 	void playerDestroyed(bool p0) {
 		PlayerObject::playerDestroyed(p0);
-		if (!this->m_gameLayer || this->m_gameLayer == LevelEditorLayer::get()) return log::info("[PlayerObject::playerDestroyed] returned because of if (!this->m_gameLayer || this->m_gameLayer == LevelEditorLayer::get())");
+		if (!this->m_gameLayer || !this->isVanillaPlayer() || this->m_gameLayer->m_isEditor || this->m_gameLayer == LevelEditorLayer::get()) return log::info("[PlayerObject::playerDestroyed] returned because of if (!this->m_gameLayer || !this->isVanillaPlayer() || this->m_gameLayer->m_isEditor || this->m_gameLayer == LevelEditorLayer::get())");
 
 		if (!getBool("enabled")) return;
 		const auto pl = PlayLayer::get();
@@ -61,10 +60,10 @@ class $modify(MyPlayerObject, PlayerObject) {
 			manager->lastDeathPercent = plCurrentPercent;
 		}
 
-		if (const std::filesystem::path& newBestSFXFile = Mod::get()->getConfigDir() / fmt::format("newBest.{}", getString("extension")); shouldPlayNewBestSFX && std::filesystem::exists(newBestSFXFile) && !pl->m_isTestMode && !pl->m_isPracticeMode) {
-			log::info("newBestSFXFile: {}", geode::utils::string::pathToString(newBestSFXFile));
+		if (const asp::fs::Path& newBestSFXFile = Mod::get()->getConfigDir() / fmt::format("newBest.{}", getString("extension")); shouldPlayNewBestSFX && newBestSFXFile.exists() && !pl->m_isTestMode && !pl->m_isPracticeMode) {
+			log::info("newBestSFXFile: {}", newBestSFXFile.string());
 			log::info("getString(\"extension\"): {}", getString("extension"));
-			manager->system->createSound(geode::utils::string::pathToString(newBestSFXFile).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
+			manager->system->createSound(newBestSFXFile.string().c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 			manager->system->playSound(manager->sound, nullptr, false, &manager->channel);
 			manager->channel->setVolume(getInt("newBestVolume") / 100.0f);
 		} else if (theLevel->m_stars.value() == 0 && shouldPlayNewBestSFX) {
@@ -72,20 +71,20 @@ class $modify(MyPlayerObject, PlayerObject) {
 		}
 
 		if (CCNode* playLayerParent = pl->getParent(); !isNewBest && shouldActivateSisyphusMode && playLayerParent && !pl->m_isTestMode) {
-			const std::filesystem::path& sisyphusSFXFile = getFile("sisyphusSFX");
-			const std::filesystem::path& sisyphusImageFile = getFile("sisyphusImage");
+			const asp::fs::Path& sisyphusSFXFile = getFile("sisyphusSFX");
+			const asp::fs::Path& sisyphusImageFile = getFile("sisyphusImage");
 			const auto extension = sisyphusSFXFile.extension();
-			const bool audioIsValidExtension = extension == ".mp3" || extension == ".flac" || extension == ".wav" || extension == ".oga" || extension == ".ogg";
-			if (getBool("sisyphusPlaySFX") && std::filesystem::exists(sisyphusSFXFile) && audioIsValidExtension) {
-				manager->system->createSound(geode::utils::string::pathToString(sisyphusSFXFile).c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
+			const bool audioIsValidExtension = extension == "mp3" || extension == "flac" || extension == "wav" || extension == "oga" || extension == "ogg";
+			if (getBool("sisyphusPlaySFX") && sisyphusSFXFile.exists() && audioIsValidExtension) {
+				manager->system->createSound(sisyphusSFXFile.string().c_str(), FMOD_DEFAULT, nullptr, &manager->sound);
 				manager->system->playSound(manager->sound, nullptr, false, &manager->channel);
 				manager->channel->setVolume(getInt("sisyphusVolume") / 100.0f);
 			}
-			if (getBool("sisyphusAddImage") && std::filesystem::exists(sisyphusImageFile) && sisyphusImageFile.extension() == ".png" && pl->getParent()) {
+			if (getBool("sisyphusAddImage") && sisyphusImageFile.exists() && sisyphusImageFile.extension() == "png" && pl->getParent()) {
 				if (CCNode* sisyphusByID = playLayerParent->getChildByID("sisyphus"_spr)) sisyphusByID->removeMeAndCleanup();
 				else if (CCNode* sisyphusByTag = playLayerParent->getChildByTag(8042025)) sisyphusByTag->removeMeAndCleanup();
 
-				CCSprite* newSisyphus = CCSprite::create(geode::utils::string::pathToString(sisyphusImageFile).c_str());
+				CCSprite* newSisyphus = CCSprite::create(sisyphusImageFile.string().c_str());
 
 				const CCSize originalSize = playLayerParent->getContentSize();
 				const CCSize replacementSize = newSisyphus->getContentSize();
