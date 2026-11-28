@@ -1,4 +1,6 @@
 # DeathScreenTweaks Changelog
+## v1.8.11
+- 2.2091 as a game update was a net negative.
 ## v1.8.10
 - Try to reduce framedrops from calculating progress until the next demon key.
 ## v1.8.9
