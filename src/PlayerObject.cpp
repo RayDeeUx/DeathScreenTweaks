@@ -37,6 +37,12 @@ class $modify(MyPlayerObject, PlayerObject) {
 		if (getBool("alwaysNewBestPlaytest") && pl->m_isTestMode) qualifiedToShowAFakeNewBest = true;
 		if (getBool("alwaysNewBestPractice") && pl->m_isPracticeMode) qualifiedToShowAFakeNewBest = true;
 		if (pl->m_level && pl->m_level->isPlatformer() && (!pl->getUserFlag("has-percent-trigger"_spr) || !pl->getUserFlag("should-show-death-screen"_spr))) qualifiedToShowAFakeNewBest = false;
+		log::info("[PlayerObject::playerDestroyed] pl->has-percent-trigger: {}", pl->getUserFlag("has-percent-trigger"_spr));
+		log::info("[PlayerObject::playerDestroyed] pl->has-percent-trigger: {}", pl->getUserFlag("has-percent-trigger"_spr));
+		log::info("[PlayerObject::playerDestroyed] pl->has-percent-trigger: {}", pl->getUserFlag("has-percent-trigger"_spr));
+		log::info("[PlayerObject::playerDestroyed] pl->should-show-death-screen: {}", pl->getUserFlag("should-show-death-screen"_spr));
+		log::info("[PlayerObject::playerDestroyed] pl->should-show-death-screen: {}", pl->getUserFlag("should-show-death-screen"_spr));
+		log::info("[PlayerObject::playerDestroyed] pl->should-show-death-screen: {}", pl->getUserFlag("should-show-death-screen"_spr));
 		log::info("[PlayerObject::playerDestroyed] pl->getCurrentPercentInt() <= pl->m_level->m_normalPercent.value(): {}", pl->getCurrentPercentInt() <= pl->m_level->m_normalPercent.value());
 		log::info("[PlayerObject::playerDestroyed] pl->getCurrentPercentInt(): {}", pl->getCurrentPercentInt());
 		log::info("[PlayerObject::playerDestroyed] pl->m_level->m_normalPercent.value(): {}", pl->m_level->m_normalPercent.value());

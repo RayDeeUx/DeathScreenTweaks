@@ -122,7 +122,10 @@ class $modify(MyPlayLayer, PlayLayer) {
 		PlayLayer::addObject(object);
 		if (!m_level) return;
 		if (!object || object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) {
-			if (!this->getUserFlag("has-percent-trigger"_spr) && object && object->m_objectID == 3663 && this->m_level && this->m_level->isPlatformer()) this->setUserFlag("has-percent-trigger"_spr, true);
+			if (!this->getUserFlag("has-percent-trigger"_spr) && object && object->m_objectID == 3663 && this->m_level && this->m_level->isPlatformer()) {
+				this->setUserFlag("has-percent-trigger"_spr, true);
+				log::info("has-percent-trigger set to true!");
+			}
 			return;
 		}
 		if (object) m_fields->coins.insert({object, false});
@@ -420,7 +423,10 @@ class $modify(MyEffectGameObject, EffectGameObject) {
         EffectGameObject::triggerObject(gjbgl, p1, p2);
         if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;
         if (this->m_objectType != GameObjectType::UserCoin && this->m_objectType != GameObjectType::SecretCoin) {
-	        if (this->m_objectID == 3663) this->setUserFlag("should-show-death-screen"_spr, true);
+	        if (this->m_objectID == 3663) {
+	        	gjbgl->setUserFlag("should-show-death-screen"_spr, true);
+	        	log::info("[EffectGameObject] should-show-death-screen set to true!");
+	        }
 	        return;
         }
         std::map<GameObject*, bool, XPositionComparator>& coinsMap = geode::cast::modify_cast<MyPlayLayer*>(static_cast<PlayLayer*>(gjbgl))->m_fields->coins;
@@ -435,6 +441,7 @@ class $modify(MyProgressGameObject, ProgressGameObject) {
 	void triggerObject(GJBaseGameLayer* gjbgl, int p1, std::vector<int> const* p2) {
 		ProgressGameObject::triggerObject(gjbgl, p1, p2);
         if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;
-		this->setUserFlag("should-show-death-screen"_spr, true);
+		gjbgl->setUserFlag("should-show-death-screen"_spr, true);
+	    log::info("[ProgressGameObject] should-show-death-screen set to true!");
 	}
 };
