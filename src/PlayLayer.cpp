@@ -119,7 +119,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 	}
 	void addObject(GameObject* object) {
 		PlayLayer::addObject(object);
-		if (!m_level || m_level->isPlatformer() || m_isPlatformer) return;
+		if (!m_level) return;
 		if (!object || object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) return;
 		if (object) m_fields->coins.insert({object, false});
 	}
@@ -171,7 +171,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 		}
 	}
 	void findAndModifyTheNewBestNode() {
-		if (!getModBool("enabled") || !m_level || m_level->isPlatformer() || m_isPlatformer) return log::info("[MyPlayLayer::findAndModifyTheNewBestNode] aborting mission");
+		if (!getModBool("enabled") || !m_level) return log::info("[MyPlayLayer::findAndModifyTheNewBestNode] aborting mission");
 
 		CCNode* newBestNodeProbably = nullptr;
 		bool hasOrbsLabel = false;
@@ -306,7 +306,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 
 			if (nodeString.ends_with("%") && fontFile == "bigFont.fnt") {
 				// this is the node displaying where you died as a new best
-				if (isNewBest && getModBool("accuratePercent")) return hopefullyALabel->setString(fmt::format("{:.{}f}%", manager->currentDeathPercentForQueueInMainLoader, getModInt("accuracy")).c_str());
+				if (isNewBest && getModBool("accuratePercent")) return hopefullyALabel->setString(fmt::format("{:.{}f}%", manager->currentDeathPercentForQueueInMainLoader, (m_level && m_level->isPlatformer()) ? 0 : getModInt("accuracy")).c_str());
 				// i have to do all of this because robtop's wonderful technology shows percent from previous death if i dont include all of this
 				if (!std::regex_match(nodeString, match, manager->percentRegex)) continue;
 				auto percent = std::regex_replace(nodeString, std::regex("%"), "");
@@ -319,7 +319,7 @@ class $modify(MyPlayLayer, PlayLayer) {
 				log::info("getCurrentPercentInt: {}", currPercent);
 
 				if (!getModBool("accuratePercent")) hopefullyALabel->setString(fmt::format("{}%", currPercent).c_str());
-				else hopefullyALabel->setString(fmt::format("{:.{}f}%", manager->currentDeathPercentForQueueInMainLoader, getModInt("accuracy")).c_str());
+				else hopefullyALabel->setString(fmt::format("{:.{}f}%", manager->currentDeathPercentForQueueInMainLoader, (m_level && m_level->isPlatformer()) ? 0 : getModInt("accuracy")).c_str());
 				continue;
 			}
 
@@ -361,12 +361,12 @@ class $modify(MyPlayLayer, PlayLayer) {
 		Loader::get()->queueInMainThread([this]() {
 			MyPlayLayer::findAndModifyTheNewBestNode();
 		});
-		if (!getModBool("enabled") || !m_player1->m_isDead || this->m_isPracticeMode || this->m_isTestMode || m_isPlatformer || (m_level && m_level->isPlatformer())) return;
+		if (!getModBool("enabled") || !m_player1->m_isDead || this->m_isPracticeMode || this->m_isTestMode) return;
 		if (!manager->hasPRNTSCRN || !getModBool("screenshotOnDeath")) return;
 		this->scheduleOnce(schedule_selector(MyPlayLayer::PRNTSCRNOnDeath), .24f);
 	}
 	void PRNTSCRNOnDeath(float) {
-		if (!getModBool("enabled") || !m_player1->m_isDead || this->m_isPracticeMode || this->m_isTestMode || m_isPlatformer || (m_level && m_level->isPlatformer())) return;
+		if (!getModBool("enabled") || !m_player1->m_isDead || this->m_isPracticeMode || this->m_isTestMode) return;
 		if (!manager->hasPRNTSCRN || !getModBool("screenshotOnDeath")) return;
 
 		Mod* prntscrn = Loader::get()->getLoadedMod("ninxout.prntscrn");
