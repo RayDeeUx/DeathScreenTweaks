@@ -436,12 +436,3 @@ class $modify(MyEffectGameObject, EffectGameObject) {
         }
     }
 };
-
-class $modify(MyProgressGameObject, ProgressGameObject) {
-	void triggerObject(GJBaseGameLayer* gjbgl, int p1, std::vector<int> const* p2) {
-		ProgressGameObject::triggerObject(gjbgl, p1, p2);
-        if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;
-		gjbgl->setUserFlag("should-show-death-screen"_spr, true);
-	    log::info("[ProgressGameObject] should-show-death-screen set to true!");
-	}
-};
