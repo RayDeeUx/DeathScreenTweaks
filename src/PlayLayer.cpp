@@ -1,4 +1,5 @@
 #include <ninxout.prntscrn/api.hpp>
+#include <Geode/modify/ProgressGameObject.hpp>
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
@@ -120,7 +121,10 @@ class $modify(MyPlayLayer, PlayLayer) {
 	void addObject(GameObject* object) {
 		PlayLayer::addObject(object);
 		if (!m_level) return;
-		if (!object || object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) return;
+		if (!object || object->m_objectType != GameObjectType::UserCoin && object->m_objectType != GameObjectType::SecretCoin) {
+			if (!this->getUserFlag("has-percent-trigger"_spr) && object && object->m_objectID == 3663 && this->m_level && this->m_level->isPlatformer()) this->setUserFlag("has-percent-trigger"_spr, true);
+			return;
+		}
 		if (object) m_fields->coins.insert({object, false});
 	}
 	void applyNodeTraitsCustomization(CCNode *newBestNodeProbably, bool hasDiamondsOrOrbs) {
@@ -414,12 +418,23 @@ class $modify(MyPlayLayer, PlayLayer) {
 class $modify(MyEffectGameObject, EffectGameObject) {
     void triggerObject(GJBaseGameLayer* gjbgl, int p1, std::vector<int> const* p2) {
         EffectGameObject::triggerObject(gjbgl, p1, p2);
-        if (this->m_objectType != GameObjectType::UserCoin && this->m_objectType != GameObjectType::SecretCoin) return;
         if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;
+        if (this->m_objectType != GameObjectType::UserCoin && this->m_objectType != GameObjectType::SecretCoin) {
+	        if (this->m_objectID == 3663) this->setUserFlag("should-show-death-screen"_spr, true);
+	        return;
+        }
         std::map<GameObject*, bool, XPositionComparator>& coinsMap = geode::cast::modify_cast<MyPlayLayer*>(static_cast<PlayLayer*>(gjbgl))->m_fields->coins;
         if (coinsMap.contains(this)) {
             coinsMap.at(this) = true;
             // log::info("collected coin number {}", static_cast<int>(std::distance(coinsMap.begin(), coinsMap.find(this))) + 1);
         }
     }
+};
+
+class $modify(MyProgressGameObject, ProgressGameObject) {
+	void triggerObject(GJBaseGameLayer* gjbgl, int p1, std::vector<int> const* p2) {
+		ProgressGameObject::triggerObject(gjbgl, p1, p2);
+        if (!gjbgl || gjbgl->m_isEditor || !PlayLayer::get() || gjbgl != PlayLayer::get()) return;
+		this->setUserFlag("should-show-death-screen"_spr, true);
+	}
 };
